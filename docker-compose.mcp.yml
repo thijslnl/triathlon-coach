@@ -1,0 +1,33 @@
+# tricoach MCP-server — eigen container, los van de coach-app.
+#
+# De poort luistert alleen op de server zelf (127.0.0.1).
+#   mkdir -p mcp_state && sudo chown 1000:1000 mcp_state
+#   docker compose -f docker-compose.mcp.yml up -d --build
+services:
+  tricoach-mcp:
+    image: tricoach-mcp:latest
+    build: ./mcp_server
+    container_name: tricoach-mcp
+    user: "1000:1000"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8790:8000"
+    environment:
+      - TZ=Europe/Amsterdam
+      - MCP_PUBLIC_URL=${MCP_PUBLIC_URL:-http://localhost:8790}
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      # Alles van de app read-only; .env (API-keys, Garmin-wachtwoord) bewust niet.
+      - ./tricoach:/app/tricoach:ro
+      - ./mcp_server:/app/mcp_server:ro
+      - ./config.yaml:/app/config.yaml:ro
+      - ./data:/app/data:ro
+      - ./memory:/app/memory:ro
+      # Eigen schrijfbare map (buiten git): auth.db (hashes) + request-log.
+      - ./mcp_state:/state

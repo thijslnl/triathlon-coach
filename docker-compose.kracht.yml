@@ -1,0 +1,30 @@
+# Kracht-app — snelle mobiele logger voor krachttraining en core, eigen container.
+#
+# Dunne FastAPI-laag rond tricoach.strength/coretraining op dezelfde
+# data/training.db als de Streamlit-app en de MCP-server; zie kracht_app/server.py.
+# De app heeft geen eigen login: alleen voor gebruik in je eigen netwerk.
+#   docker compose -f docker-compose.kracht.yml up -d --build
+# Een codewijziging in kracht_app/ of tricoach/ is actief na
+#   docker restart kracht
+services:
+  kracht:
+    image: kracht:latest
+    build: ./kracht_app
+    container_name: kracht
+    restart: unless-stopped
+    ports:
+      - "8788:8000"
+    environment:
+      - TZ=Europe/Amsterdam
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./kracht_app:/app/kracht_app:ro
+      - ./tricoach:/app/tricoach:ro
+      # Schrijfbaar: de krachtfase wordt vanuit de app in config.yaml gezet.
+      - ./config.yaml:/app/config.yaml
+      # Database + automatische backups (data/backups).
+      - ./data:/app/data

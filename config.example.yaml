@@ -1,0 +1,93 @@
+# Triatlon Coach - voorbeeldconfiguratie
+#
+# Kopieer naar config.yaml en vul je eigen waarden in (of laat de app dat doen:
+# bij de eerste start wordt dit bestand automatisch gekopieerd als er nog geen
+# config.yaml is). config.yaml zelf staat NIET in git — daar staan persoonlijke
+# gegevens in (hartslagdrempels, races, trainingsritme).
+# Dit bestand wordt beheerd via de instellingen-tab in het dashboard;
+# handmatig aanpassen kan ook (uitleg per veld: zie README.md).
+athlete:
+  name: Atleet
+  max_hr: 185
+  thresholds:
+    running:
+      lthr: 160
+      lthr_source: 'Bron van de waarde, bijv. Garmin-schatting of een 30-minutentest'
+    cycling:
+      lthr: 152
+      ftp: 240.0
+  zone_pct_lthr:
+  - 0.8
+  - 0.89
+  - 0.95
+  - 1.0
+  training_days: Zwemmen di/do, lange duurtraining zaterdag
+  session_time: 45-60 min doordeweeks, 2 uur op zaterdag
+races:
+- name: Voorbeeldtriatlon
+  date: 2027-06-01
+  swim_m: 1500
+  bike_m: 40000
+  run_m: 10000
+  distances: 1,5km zwemmen / 40km fietsen / 10km lopen
+  goal: Goed finishen
+  target_time: ''
+combo:
+  max_gap_min: 25
+llm:
+  # Alle LLM-taken gaan naar Claude; het lokale Ollama-model is op
+  # 29-09-2026 uitgefaseerd. Per taak afwijken: task_models / task_max_tokens.
+  # Automatische AI-feedback (coach-feedback + sessie-observatie) na elke
+  # import. Zet op false als je de feedback via de MCP-server in Claude doet;
+  # dan worden daar geen API-calls meer voor gedaan.
+  auto_feedback: true
+  anthropic:
+    model: claude-sonnet-5-5
+    max_tokens: 6000
+    cost_per_mtok_input_usd: 2.0
+    cost_per_mtok_output_usd: 10.0
+    task_models:
+      feedback: claude-sonnet-5-5
+    # Sonnet 5(.5) denkt adaptief mee en besteedt daar (bij de feedback met ~18k
+    # tokens context) soms >6000 tokens aan; je betaalt alleen wat gebruikt wordt.
+    task_max_tokens:
+      feedback: 16000
+    model_prices:
+      claude-sonnet-5-5:
+        input: 2.0
+        output: 10.0
+      claude-sonnet-5:
+        input: 2.0
+        output: 10.0
+      claude-sonnet-4-6:
+        input: 3.0
+        output: 15.0
+      claude-haiku-4-5-20251001:
+        input: 1.0
+        output: 5.0
+garmin:
+  auto_sync: true
+  auto_sync_hours: 6
+  wellness_days: 30
+  activities_days: 14
+links:
+  kracht_app: ''         # adres van de kracht-app; leeg = geen knop in de zijbalk
+paths:
+  database: data/training.db
+  memory_dir: memory
+  import_dir: garmin_import
+  uploads_dir: uploads
+  # Automatische backup vóór elke databasewijziging (tricoach.backup). Mag
+  # ook een absoluut pad zijn, bijv. een andere schijf — die moet dan
+  # wel als volume in de container gemount zijn (docker-compose.yml).
+  backups: data/backups
+training:
+  phase: 1
+core:
+  real_day_threshold: 5   # echte dag = minstens zoveel core-oefeningen
+  week_goal: 4            # echte dagen per ISO-week
+backup:
+  cooldown_min: 10      # wijzigingen binnen dit venster delen één backup
+  keep_last: 3          # altijd de laatste N bewaren (fout van vandaag terugdraaien)
+  keep_weeks: 4         # plus de nieuwste per week, laatste 4 kalenderweken
+  keep_months: 5        # plus de nieuwste per maand, 5 maanden daarvóór

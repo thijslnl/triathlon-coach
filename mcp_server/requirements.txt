@@ -1,0 +1,10 @@
+# tricoach MCP-server (eigen image, los van de coach-app).
+mcp==2.3.0
+uvicorn[standard]>=0.32
+pyotp>=2.9
+# Voor hergebruik van tricoach-rekenmodules (zones, vermogen, TRIMP/CTL):
+pandas>=2.2
+numpy>=2.0
+pyyaml>=6.0
+fitdecode>=0.11
+qrcode>=7.4

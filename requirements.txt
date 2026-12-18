@@ -1,0 +1,13 @@
+# Triatlon Training Dashboard - dependencies
+# Installeren met: pip install -r requirements.txt
+streamlit>=1.58
+fitdecode>=0.11
+pandas>=2.2
+plotly>=6.0
+# pydeck komt met streamlit mee, maar de heatmap-tab importeert het direct.
+pydeck>=0.9
+anthropic>=0.109
+requests>=2.32
+pyyaml>=6.0
+python-dotenv>=1.0
+garminconnect>=0.3.8

@@ -1,0 +1,33 @@
+# Secrets en API-sleutels
+.env
+
+# Inloggegevens (hashes) en request-log van de MCP-server
+mcp_state/
+
+# Persoonlijke instellingen (hartslagdrempels, races, trainingsritme); het
+# voorbeeld config.example.yaml staat wel in git.
+config.yaml
+# Garmin OAuth-tokens (staan in data/, dit is een extra vangnet)
+garmin_tokens/
+
+# Persoonlijke data (trainingen, gezondheid, geheugen). FIT-bestanden
+# bevatten GPS-routes vanaf huis, hartslag- en gezondheidsdata — die horen
+# niet in een repository, ook niet in een private. Alleen de lege
+# .gitkeep gaat mee zodat de archiefmap bij een verse clone bestaat.
+data/
+memory/
+uploads/*
+!uploads/.gitkeep
+garmin_import/
+*.fit
+*.FIT
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Editor / OS
+.DS_Store

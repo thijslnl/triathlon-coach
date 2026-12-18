@@ -1,0 +1,29 @@
+# Triatlon Coach op een Linux-server met Docker.
+#
+# Bouwen en starten:   docker compose up -d --build
+# De app heeft geen eigen login: alleen voor gebruik in je eigen netwerk.
+# runOnSave (met poll-watcher) herlaadt een opgeslagen wijziging in app.py
+# én in tricoach/*-modules meteen in lopende sessies. Een containerherstart
+# (docker restart triatlon-coach) is opschoning achteraf, geen vereiste.
+# Alleen na het wijzigen van requirements.txt opnieuw bouwen met --build.
+
+services:
+  triatlon-coach:
+    build: .
+    image: triatlon-coach:latest
+    container_name: triatlon-coach
+    ports:
+      - "8501:8501"
+    volumes:
+      # De hele projectmap van schijf in de container. Edits op schijf zijn
+      # meteen actief; de database (data/) en memory/ blijven dus ook gewoon op
+      # de host staan en overleven een container-herstart.
+      - .:/app
+    environment:
+      # Zonder TZ draait de container op UTC en staan alle datetime.now()-
+      # stempels (adviezen, llm-log, imported_at/deleted_at) op GMT.
+      - TZ=Europe/Amsterdam
+    env_file:
+      # Bevat ANTHROPIC_API_KEY (wordt door de app via python-dotenv geladen).
+      - .env
+    restart: unless-stopped
